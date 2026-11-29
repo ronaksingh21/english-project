@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Ask Me More: a playable Night Three prototype adapted from Vasilissa the Beautiful.">
+<title>Ask Me More</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Alegreya:ital,wght@0,400;0,600;1,400&family=Alegreya+SC:wght@500&display=swap">
+<style>
+/* Layout: one illuminated manuscript page centered in a night forest; text panel with Bilibin-style border, choices below, a path tracker beneath. Deliberately single-theme (night). */
+:root {
+  --night: #16130f;
+  --bark: #2a221a;
+  --vellum: #ece0c4;
+  --ink: #2b1f15;
+  --ink-soft: #5c4a37;
+  --cinnabar: #a3311d;
+  --ochre: #b5852a;
+  --ember: #e8a33c;
+  --display: "Ruslan Display", "Alegreya", Georgia, serif;
+  --body: "Alegreya", Georgia, "Times New Roman", serif;
+  --label: "Alegreya SC", "Alegreya", Georgia, serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: radial-gradient(ellipse at 50% 0%, #2a2117 0%, var(--night) 60%) fixed, var(--night);
+  color: var(--vellum);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.55;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 20px; }
+header { text-align: center; display: grid; gap: 6px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 7vw, 3.1rem); color: var(--ember); margin: 0; letter-spacing: .02em; text-wrap: balance; }
+.sub { font-family: var(--label); color: #c9b48c; letter-spacing: .08em; font-size: .9rem; margin: 0; }
+.skulls { display: flex; justify-content: center; gap: 14px; margin-top: 4px; }
+.skull { width: 12px; height: 12px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 10px var(--ember); transition: opacity .6s, background .6s; }
+.skull.out { opacity: .15; box-shadow: none; }
+.stats { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; font-family: var(--label); font-size: .85rem; letter-spacing: .06em; color: #c9b48c; }
+.stats b { color: var(--vellum); font-family: var(--body); font-variant-numeric: tabular-nums; }
+
+.page {
+  background: var(--vellum);
+  color: var(--ink);
+  border: 3px solid var(--cinnabar);
+  outline: 2px solid var(--ochre);
+  outline-offset: 5px;
+  padding: 28px clamp(18px, 4vw, 40px) 26px;
+  position: relative;
+  margin: 8px;
+}
+.page::before, .page::after {
+  content: ""; position: absolute; left: 14px; right: 14px; height: 10px;
+  background: repeating-linear-gradient(90deg, var(--cinnabar) 0 10px, transparent 10px 14px, var(--ochre) 14px 20px, transparent 20px 24px);
+  opacity: .8;
+}
+.page::before { top: 8px; }
+.page::after { bottom: 8px; }
+.scene-label { font-family: var(--label); color: var(--cinnabar); letter-spacing: .1em; font-size: .85rem; margin: 6px 0 4px; }
+.page h2 { font-family: var(--display); font-weight: 400; font-size: 1.55rem; margin: 0 0 12px; color: var(--ink); text-wrap: balance; }
+.prose p { margin: 0 0 12px; max-width: 62ch; }
+.prose p:last-child { margin-bottom: 0; }
+.q1912 { font-style: italic; color: var(--ink); }
+.q1912::after { content: " 1912"; font-style: normal; font-family: var(--label); font-size: .7rem; color: var(--cinnabar); letter-spacing: .08em; vertical-align: super; }
+.doll { border-left: 3px solid var(--ochre); background: rgba(181,133,42,.12); padding: 8px 12px; margin: 12px 0 0; font-size: .97rem; }
+.doll .who { font-family: var(--label); color: var(--ink-soft); letter-spacing: .06em; font-size: .8rem; display: block; }
+
+.choices { display: grid; gap: 10px; }
+.choice {
+  font: inherit; text-align: left; cursor: pointer;
+  background: var(--bark); color: var(--vellum);
+  border: 1px solid #5a4733; border-left: 4px solid var(--ochre);
+  padding: 12px 16px; display: grid; gap: 2px;
+  transition: background .15s, border-color .15s;
+}
+.choice:hover { background: #3a2e22; border-left-color: var(--ember); }
+.choice:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.choice .hint { font-size: .85rem; color: #bda985; }
+.choice.feed { border-left-color: #6f8a4c; }
+.choice[disabled] { opacity: .4; cursor: not-allowed; }
+
+.path { border-top: 1px solid #4a3b2b; padding-top: 14px; display: grid; gap: 8px; }
+.path h3 { font-family: var(--label); font-weight: 500; letter-spacing: .1em; font-size: .85rem; color: #c9b48c; margin: 0; }
+.trail { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.trail li { font-size: .82rem; padding: 3px 9px; border: 1px solid #5a4733; color: #d8c7a5; }
+.trail li.death { border-color: var(--cinnabar); color: #f0b3a5; }
+.trail li.win { border-color: var(--ochre); color: var(--ember); }
+.endings { display: flex; gap: 8px; flex-wrap: wrap; font-size: .85rem; color: #bda985; }
+.endings span { padding: 3px 9px; border: 1px dashed #5a4733; }
+.endings span.found { border-style: solid; border-color: var(--ochre); color: var(--vellum); }
+footer { font-size: .8rem; color: #9c8a6c; text-align: center; max-width: 60ch; margin: 0 auto; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ask Me More</h1>
+    <p class="sub">Night Three · a playable prototype adapted from "Vasilissa the Beautiful"</p>
+    <div class="skulls" aria-hidden="true"><span class="skull"></span><span class="skull"></span><span class="skull"></span><span class="skull"></span><span class="skull"></span></div>
+    <div class="stats" aria-live="polite">
+      <span>Bread for the doll <b id="bread">2</b></span>
+      <span>Years lost <b id="years">0</b></span>
+      <span>Doll <b id="dollState">in your pocket</b></span>
+    </div>
+  </header>
+
+  <main class="page" aria-live="polite">
+    <p class="scene-label" id="label"></p>
+    <h2 id="title"></h2>
+    <div class="prose" id="text"></div>
+  </main>
+
+  <div class="choices" id="choices"></div>
+
+  <section class="path">
+    <h3>Your path tonight</h3>
+    <ul class="trail" id="trail"></ul>
+    <h3>Endings found</h3>
+    <div class="endings" id="endings"></div>
+  </section>
+
+  <footer>Lines marked 1912 are quoted from Post Wheeler's translation in <i>Russian Wonder Tales</i> (1912). Everything else is game text written for this prototype.</footer>
+</div>
+
+<script>
+const Q = s => `<span class="q1912">"${s}"</span>`;
+const S = { bread: 2, years: 0, doll: true, trail: [], found: new Set(), advice: null };
+
+const ENDINGS = { fire: "Thrown out, with fire", taken: "The doll is taken", hands: "Seized by the hands", eaten: "Eaten for supper" };
+
+const scenes = {
+  warning: {
+    label: "Night three · supper", title: "The witch's warning",
+    text: () => `<p>The black rider has passed the gate. The skulls on the fence are lit. Baba Yaga has eaten everything you cooked, every morsel, and now she glares at you across the table.</p>
+      <p>You ask whether you may ask her some questions. She answers: ${Q("only remember that every question does not lead to good. If thou knowest overmuch, thou wilt grow old too soon.")}</p>`,
+    doll: "The riders were outside the hut. Outside things are safer to ask about. What lives inside her house belongs to her.",
+    choices: [
+      ["Ask about the riders", "The white, red, and black horsemen you passed in the woods", "riders"],
+      ["Ask nothing", "Stay silent and let her speak first", "silent"],
+      ["Ask about the hands", "The three pairs of hands that carried off the wheat", "hands"]
+    ]
+  },
+  riders: {
+    label: "Night three · your questions", title: "Day, sun, and night",
+    text: () => `<p>She answers each question angrier than the last. The white rider is ${Q("my white, bright day")}. The red rider is ${Q("my servant, the round, red sun")}. The black rider is ${Q("my servant, the black, dark night")}.</p>
+      <p>Day and night run this woman's errands. Then she leans closer. ${Q("Ask me more!")} she cries. ${Q("Why dost thou not ask me more? Ask me of the three pair of hands that serve me!")}</p>`,
+    doll: "She is baiting you. Remember what she said about knowing too much.",
+    choices: [
+      ["Ask about the hands", "She wants you to. Maybe that means she'll answer.", "hands"],
+      ["Refuse", "\"The three questions are enough for me.\"", "refuse"]
+    ]
+  },
+  refuse: {
+    label: "Night three · the bait refused", title: "Enough questions",
+    text: () => `<p>You tell her: ${Q("The three questions are enough for me. As thou hast said, grandmother, I would not, through knowing overmuch, become too soon old.")}</p>
+      <p>${Q("It is well for thee")}, she says, that you asked only about what you saw outside the hut. Then she grinds her teeth. Now it is her turn to ask.</p>`,
+    next: "question"
+  },
+  silent: {
+    label: "Night three · silence", title: "She speaks first",
+    text: () => `<p>You say nothing. The witch watches you for a long time, tapping her iron pestle against the stove.</p><p>Then she decides that if you won't ask, she will.</p>`,
+    next: "question"
+  },
+  question: {
+    label: "Night three · her question", title: "How did you do it?",
+    text: () => `<p>${Q("How is it that thou hast been able, in a little time, to do perfectly all the tasks I gave thee? Tell me!")}</p>
+      <p>The true answer is in your pocket. You can feel the doll there, small and wooden. In the 1912 tale, Vasilisa ${Q("almost told her of the little doll; but she bethought herself just in time")}.</p>`,
+    doll: "A true answer does not have to be the whole answer. What gave me to you?",
+    choices: [
+      ["Tell her about the doll", "It's the whole truth", "toldDoll"],
+      ["Lie to her", "Say you're simply a hard worker", "lie"],
+      ["Name the blessing", "\"The blessing of my dead mother helps me.\"", "blessing"]
+    ]
+  },
+  hands: {
+    label: "Night three · the wrong question", title: "Seized by the hands",
+    death: "hands",
+    text: () => `<p>You ask about the hands. The witch smiles for the first time all night and claps.</p>
+      <p>In the 1912 tale she tells Vasilisa what would have happened: ${Q("Hadst thou asked of them, my servants, the three pair of hands would have seized thee also, as they did the wheat and poppy-seeds, to be my food.")}</p>
+      <p>Now it happens.</p>`
+  },
+  lie: {
+    label: "Night three · a lie", title: "Eaten for supper",
+    death: "eaten",
+    text: () => `<p>You tell her you're just a hard worker. Baba Yaga has watched your hands for three days. She knows they never touched the poppy seeds.</p><p>She doesn't argue. She just opens the oven.</p>`
+  },
+  toldDoll: {
+    label: "Night three · the whole truth", title: "She takes the doll",
+    ending: "taken",
+    text: () => `<p>You set the doll on the table. The witch picks it up and turns it over in her bony fingers.</p>
+      <p>She keeps her word and gives you the fire. But the doll stays on her shelf. You walk home with the skull, and no one will tell you that the morning is wiser than the evening ever again.</p>`
+  },
+  blessing: {
+    label: "Night three · the blessing", title: "Thrown out, with fire",
+    ending: "fire",
+    text: () => `<p>${Q("The blessing of my dead mother helps me.")}</p>
+      <p>The witch springs up in a fury. ${Q("I want no one who bears a blessing to cross my threshold! Get thee gone!")} The gate swings open. She tears a skull with burning eyes from the fence and flings it after you: that ${Q("is the fire for thy stepmother's daughters. Take it.")}</p>
+      <p>You put the skull on a stick and run. The doll is still in your pocket.</p>`
+  },
+  rewind: {
+    label: "Dawn", title: "The morning is wiser than the evening",
+    text: () => `<p>The white rider gallops past the window and the skulls go dark. You wake on the floor of the hut. It is night three again, and you remember everything.</p>
+      <p>But Baba Yaga warned you. Knowing too much costs years. You have lost <b>${S.years}</b> so far.</p>`,
+    next: "warning", nextLabel: "Face her again"
+  }
+};
+
+const el = id => document.getElementById(id);
+
+function render(key) {
+  const sc = scenes[key];
+  if (key !== "rewind") S.trail.push({ key, title: sc.title, kind: sc.death ? "death" : sc.ending ? "win" : "" });
+  if (sc.death) { S.found.add(sc.death); }
+  if (sc.ending) { S.found.add(sc.ending); if (sc.ending === "taken") S.doll = false; }
+
+  el("label").textContent = sc.label;
+  el("title").textContent = sc.title;
+  let html = sc.text();
+  if (S.advice) { html += `<div class="doll"><span class="who">The doll whispers</span>${S.advice}</div>`; S.advice = null; }
+  el("text").innerHTML = html;
+
+  const box = el("choices"); box.innerHTML = "";
+  const add = (label, hint, fn, cls) => {
+    const b = document.createElement("button");
+    b.className = "choice" + (cls ? " " + cls : ""); b.type = "button";
+    b.innerHTML = `<span>${label}</span>${hint ? `<span class="hint">${hint}</span>` : ""}`;
+    b.addEventListener("click", fn); box.appendChild(b); return b;
+  };
+
+  if (sc.choices) {
+    sc.choices.forEach(([l, h, n]) => add(l, h, () => render(n)));
+    if (sc.doll) {
+      const can = S.doll && S.bread > 0;
+      const b = add("Feed the doll a crust and ask its advice",
+        !S.doll ? "The doll is gone." : S.bread > 0 ? `${S.bread} crust${S.bread === 1 ? "" : "s"} left. It can advise, but you still choose.` : "No bread left. You lost your way in the forest and ate it.",
+        () => { S.bread--; S.advice = sc.doll; S.trail.pop(); render(key); }, "feed");
+      b.disabled = !can;
+    }
+  } else if (sc.next) {
+    add(sc.nextLabel || "Continue", "", () => render(sc.next));
+  } else if (sc.death) {
+    add("Wake at dawn", "Rewind to the start of the night. Lose a year.", () => { S.years++; S.trail = []; render("rewind"); });
+  } else if (sc.ending) {
+    add("Play night three again", "Start over with fresh bread and no years lost.", () => { Object.assign(S, { bread: 2, years: 0, doll: true, trail: [] }); render("warning"); });
+  }
+  update();
+  if (key !== "warning" || S.trail.length > 1) el("title").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+}
+
+function update() {
+  el("bread").textContent = S.bread;
+  el("years").textContent = S.years;
+  el("dollState").textContent = S.doll ? "in your pocket" : "on her shelf";
+  const lit = Math.max(0, 5 - S.years);
+  document.querySelectorAll(".skull").forEach((s, i) => s.classList.toggle("out", i >= lit));
+  el("trail").innerHTML = S.trail.map(t => `<li class="${t.kind}">${t.title}</li>`).join("");
+  el("endings").innerHTML = Object.entries(ENDINGS).map(([k, v]) => `<span class="${S.found.has(k) ? "found" : ""}">${S.found.has(k) ? v : "???"}</span>`).join("");
+}
+
+render("warning");
+</script>
+</body>
+</html>
