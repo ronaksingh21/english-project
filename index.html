@@ -1,269 +1,329 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Ask Me More: a playable Night Three prototype adapted from Vasilissa the Beautiful.">
-<title>Ask Me More</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Alegreya:ital,wght@0,400;0,600;1,400&family=Alegreya+SC:wght@500&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Morning Is Wiser</title>
+<meta name="claude:search" content="A final writing portfolio built around the Russian folk tale Vasilissa the Beautiful and the witch Baba Yaga. It holds an introduction, a revised showcase speech with its reflection and original draft, a final reflection essay, a closing letter, and a compendium of earlier drafts. Styled like a folk tale manuscript with a forest green band and a fence of glowing skulls.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+SC:wght@500;700&display=swap">
 <style>
-/* Layout: one illuminated manuscript page centered in a night forest; text panel with Bilibin-style border, choices below, a path tracker beneath. Deliberately single-theme (night). */
-:root {
-  --night: #16130f;
-  --bark: #2a221a;
-  --vellum: #ece0c4;
-  --ink: #2b1f15;
-  --ink-soft: #5c4a37;
-  --cinnabar: #a3311d;
-  --ochre: #b5852a;
-  --ember: #e8a33c;
-  --display: "Ruslan Display", "Alegreya", Georgia, serif;
-  --body: "Alegreya", Georgia, "Times New Roman", serif;
-  --label: "Alegreya SC", "Alegreya", Georgia, serif;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
-  background: radial-gradient(ellipse at 50% 0%, #2a2117 0%, var(--night) 60%) fixed, var(--night);
-  color: var(--vellum);
-  font-family: var(--body);
-  font-size: 17px;
-  line-height: 1.55;
-  padding-block: 28px 48px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 20px; }
-header { text-align: center; display: grid; gap: 6px; }
-h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 7vw, 3.1rem); color: var(--ember); margin: 0; letter-spacing: .02em; text-wrap: balance; }
-.sub { font-family: var(--label); color: #c9b48c; letter-spacing: .08em; font-size: .9rem; margin: 0; }
-.skulls { display: flex; justify-content: center; gap: 14px; margin-top: 4px; }
-.skull { width: 12px; height: 12px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 10px var(--ember); transition: opacity .6s, background .6s; }
-.skull.out { opacity: .15; box-shadow: none; }
-.stats { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; font-family: var(--label); font-size: .85rem; letter-spacing: .06em; color: #c9b48c; }
-.stats b { color: var(--vellum); font-family: var(--body); font-variant-numeric: tabular-nums; }
-
-.page {
-  background: var(--vellum);
-  color: var(--ink);
-  border: 3px solid var(--cinnabar);
-  outline: 2px solid var(--ochre);
-  outline-offset: 5px;
-  padding: 28px clamp(18px, 4vw, 40px) 26px;
-  position: relative;
-  margin: 8px;
-}
-.page::before, .page::after {
-  content: ""; position: absolute; left: 14px; right: 14px; height: 10px;
-  background: repeating-linear-gradient(90deg, var(--cinnabar) 0 10px, transparent 10px 14px, var(--ochre) 14px 20px, transparent 20px 24px);
-  opacity: .8;
-}
-.page::before { top: 8px; }
-.page::after { bottom: 8px; }
-.scene-label { font-family: var(--label); color: var(--cinnabar); letter-spacing: .1em; font-size: .85rem; margin: 6px 0 4px; }
-.page h2 { font-family: var(--display); font-weight: 400; font-size: 1.55rem; margin: 0 0 12px; color: var(--ink); text-wrap: balance; }
-.prose p { margin: 0 0 12px; max-width: 62ch; }
-.prose p:last-child { margin-bottom: 0; }
-.q1912 { font-style: italic; color: var(--ink); }
-.q1912::after { content: " 1912"; font-style: normal; font-family: var(--label); font-size: .7rem; color: var(--cinnabar); letter-spacing: .08em; vertical-align: super; }
-.doll { border-left: 3px solid var(--ochre); background: rgba(181,133,42,.12); padding: 8px 12px; margin: 12px 0 0; font-size: .97rem; }
-.doll .who { font-family: var(--label); color: var(--ink-soft); letter-spacing: .06em; font-size: .8rem; display: block; }
-
-.choices { display: grid; gap: 10px; }
-.choice {
-  font: inherit; text-align: left; cursor: pointer;
-  background: var(--bark); color: var(--vellum);
-  border: 1px solid #5a4733; border-left: 4px solid var(--ochre);
-  padding: 12px 16px; display: grid; gap: 2px;
-  transition: background .15s, border-color .15s;
-}
-.choice:hover { background: #3a2e22; border-left-color: var(--ember); }
-.choice:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
-.choice .hint { font-size: .85rem; color: #bda985; }
-.choice.feed { border-left-color: #6f8a4c; }
-.choice[disabled] { opacity: .4; cursor: not-allowed; }
-
-.path { border-top: 1px solid #4a3b2b; padding-top: 14px; display: grid; gap: 8px; }
-.path h3 { font-family: var(--label); font-weight: 500; letter-spacing: .1em; font-size: .85rem; color: #c9b48c; margin: 0; }
-.trail { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.trail li { font-size: .82rem; padding: 3px 9px; border: 1px solid #5a4733; color: #d8c7a5; }
-.trail li.death { border-color: var(--cinnabar); color: #f0b3a5; }
-.trail li.win { border-color: var(--ochre); color: var(--ember); }
-.endings { display: flex; gap: 8px; flex-wrap: wrap; font-size: .85rem; color: #bda985; }
-.endings span { padding: 3px 9px; border: 1px dashed #5a4733; }
-.endings span.found { border-style: solid; border-color: var(--ochre); color: var(--vellum); }
-footer { font-size: .8rem; color: #9c8a6c; text-align: center; max-width: 60ch; margin: 0 auto; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f4,#12140f);--ink:light-dark(#1b1a16,#ebe5d6);--soft:light-dark(#5b564b,#a9a291);--forest:#1d3a2c;--deep:#0f2219;--cinnabar:light-dark(#a8301c,#e2694f);--ochre:light-dark(#9a6b12,#e3ad45);--panel:light-dark(#f1ede2,#1b1e17);--line:light-dark(#d9d2c1,#34372d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Alegreya,Georgia,"Times New Roman",serif;overflow-x:clip}
+h1,h2{font-family:"Ruslan Display",Alegreya,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h3{font-family:"Alegreya SC",Alegreya,Georgia,serif;font-weight:700;font-size:1.3rem;margin:2.2rem 0 .6rem;color:var(--cinnabar)}
+h4{font-family:"Alegreya SC",Alegreya,Georgia,serif;font-weight:700;font-size:1.08rem;margin:2rem 0 .4rem}
+a{color:var(--cinnabar)}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px))}
+p{margin:0 0 1rem}
+img{max-width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Ask Me More</h1>
-    <p class="sub">Night Three · a playable prototype adapted from "Vasilissa the Beautiful"</p>
-    <div class="skulls" aria-hidden="true"><span class="skull"></span><span class="skull"></span><span class="skull"></span><span class="skull"></span><span class="skull"></span></div>
-    <div class="stats" aria-live="polite">
-      <span>Bread for the doll <b id="bread">2</b></span>
-      <span>Years lost <b id="years">0</b></span>
-      <span>Doll <b id="dollState">in your pocket</b></span>
-    </div>
-  </header>
 
-  <main class="page" aria-live="polite">
-    <p class="scene-label" id="label"></p>
-    <h2 id="title"></h2>
-    <div class="prose" id="text"></div>
-  </main>
+<style>
+.hero{background:var(--forest);color:#f4efe2;padding-top:calc(env(safe-area-inset-top,0px) + 3.2rem)}
+.hero .wrap{display:grid;gap:1rem;padding-bottom:1rem}
+.hero h1{font-size:clamp(2.3rem,6.5vw,3.4rem);color:#f4efe2}
+.hero .by{font-family:"Alegreya SC",Alegreya,serif;font-size:1.05rem;color:#d9c79c;margin:0}
+.hero blockquote{margin:.4rem 0 0;font-style:italic;font-size:1.15rem;color:#e8dfc9;border-left:3px solid #e3ad45;padding-left:1rem;max-width:34rem}
+.fence{display:block;width:100%;height:auto;background:linear-gradient(var(--forest),var(--deep))}
+.eye{animation:glow 3.5s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+nav.toc{background:var(--deep);position:relative;z-index:5}
+nav.toc .scroll{display:flex;gap:.3rem;overflow-x:auto;max-width:1100px;margin:0 auto;padding:.5rem max(12px,env(safe-area-inset-left,0px))}
+nav.toc a{flex:none;color:#efe6cf;text-decoration:none;font-family:"Alegreya SC",Alegreya,serif;padding:.55rem .8rem;border-radius:4px;font-size:.98rem}
+nav.toc a:hover,nav.toc a:focus-visible{background:#2a4a39;outline:none}
+@media (min-width:900px){nav.toc{position:sticky;top:env(safe-area-inset-top,0px)}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <h1>The Morning Is Wiser</h1>
+    <p class="by">Ronak Singh · Final portfolio · Autumn 2026</p>
+    <blockquote>“The morning is wiser than the evening.”<br>The doll, in “Vasilissa the Beautiful” (Wheeler, 1912)</blockquote>
+  </div>
+  <svg class="fence" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A fence of skulls with glowing eyes at the edge of a dark forest">
+    <circle cx="900" cy="52" r="26" fill="#efe3bf" opacity=".9"/>
+    <path d="M0 300V190L60 120 110 190 170 100 230 190 300 130 360 190 430 90 500 190 560 125 620 190 700 105 770 190 830 140 900 190 960 115 1000 160V300Z" fill="#14291f"/>
+    <rect x="0" y="178" width="1000" height="9" fill="#0e1f17"/><rect x="0" y="238" width="1000" height="9" fill="#0e1f17"/>
+    <g transform="translate(60,0)"><rect x="-7" y="150" width="14" height="140" fill="#0e1f17"/><circle cx="0" cy="132" r="22" fill="#e9e2cf"/><circle cx="-8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><circle cx="8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><rect x="-9" y="142" width="18" height="10" rx="3" fill="#e9e2cf"/></g><g transform="translate(172,0)"><rect x="-7" y="150" width="14" height="140" fill="#0e1f17"/><circle cx="0" cy="132" r="22" fill="#e9e2cf"/><circle cx="-8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><circle cx="8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><rect x="-9" y="142" width="18" height="10" rx="3" fill="#e9e2cf"/></g><g transform="translate(284,0)"><rect x="-7" y="150" width="14" height="140" fill="#0e1f17"/><circle cx="0" cy="132" r="22" fill="#e9e2cf"/><circle cx="-8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><circle cx="8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><rect x="-9" y="142" width="18" height="10" rx="3" fill="#e9e2cf"/></g><g transform="translate(396,0)"><rect x="-7" y="150" width="14" height="140" fill="#0e1f17"/><circle cx="0" cy="132" r="22" fill="#e9e2cf"/><circle cx="-8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><circle cx="8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><rect x="-9" y="142" width="18" height="10" rx="3" fill="#e9e2cf"/></g><g transform="translate(508,0)"><rect x="-7" y="150" width="14" height="140" fill="#0e1f17"/><circle cx="0" cy="132" r="22" fill="#e9e2cf"/><circle cx="-8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><circle cx="8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><rect x="-9" y="142" width="18" height="10" rx="3" fill="#e9e2cf"/></g><g transform="translate(620,0)"><rect x="-7" y="150" width="14" height="140" fill="#0e1f17"/><circle cx="0" cy="132" r="22" fill="#e9e2cf"/><circle cx="-8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><circle cx="8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><rect x="-9" y="142" width="18" height="10" rx="3" fill="#e9e2cf"/></g><g transform="translate(732,0)"><rect x="-7" y="150" width="14" height="140" fill="#0e1f17"/><circle cx="0" cy="132" r="22" fill="#e9e2cf"/><circle cx="-8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><circle cx="8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><rect x="-9" y="142" width="18" height="10" rx="3" fill="#e9e2cf"/></g><g transform="translate(844,0)"><rect x="-7" y="150" width="14" height="140" fill="#0e1f17"/><circle cx="0" cy="132" r="22" fill="#e9e2cf"/><circle cx="-8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><circle cx="8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><rect x="-9" y="142" width="18" height="10" rx="3" fill="#e9e2cf"/></g><g transform="translate(956,0)"><rect x="-7" y="150" width="14" height="140" fill="#0e1f17"/><circle cx="0" cy="132" r="22" fill="#e9e2cf"/><circle cx="-8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><circle cx="8" cy="128" r="5.5" fill="#f2b33d" class="eye"/><rect x="-9" y="142" width="18" height="10" rx="3" fill="#e9e2cf"/></g>
+  </svg>
+</header>
+<nav class="toc" aria-label="Portfolio sections"><div class="scroll">
+  <a href="#introduction">Introduction</a><a href="#showcase">Showcase piece</a><a href="#reflection">Final reflection</a><a href="#letter">Letter to Rory</a><a href="#compendium">Compendium</a><a href="#release">The Release Form</a>
+</div></nav>
 
-  <div class="choices" id="choices"></div>
+<style>
+main section{padding-block:3rem 1rem;border-bottom:1px solid var(--line)}
+main section:last-child{border-bottom:0;padding-bottom:4rem}
+.part{display:flex;align-items:baseline;gap:.8rem;margin-bottom:1.2rem}
+.part span{font-family:"Ruslan Display",serif;color:var(--ochre);font-size:1.5rem}
+.part h2{font-size:clamp(1.7rem,4.5vw,2.3rem)}
+.lede{font-size:1.12rem}
+.note{color:var(--soft);font-size:.95rem}
+.dir{font-style:italic;color:var(--soft)}
+.cite{padding-left:2rem;text-indent:-2rem;font-size:.95rem}
+figure{margin:1.2rem 0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:.5rem}
+.doc{margin-top:.5rem}
+.archive{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ochre);border-radius:6px;padding:1.2rem clamp(1rem,4vw,1.8rem);margin:1rem 0 2rem;font-size:.98rem}
+.archive>.tag{font-family:"Alegreya SC",Alegreya,serif;color:var(--ochre);font-weight:700;margin:0 0 .2rem}
+.archive>h3{margin-top:.2rem;color:var(--ink)}
+.slot{border:2px dashed var(--cinnabar);border-radius:6px;padding:1.2rem 1.4rem;margin:1rem 0 2rem;color:var(--cinnabar);font-weight:500}
+.wc{font-family:"Alegreya SC",serif;font-size:.85rem;color:var(--soft)}
+.sig{margin-top:1.4rem}
+</style>
+<main class="wrap">
 
-  <section class="path">
-    <h3>Your path tonight</h3>
-    <ul class="trail" id="trail"></ul>
-    <h3>Endings found</h3>
-    <div class="endings" id="endings"></div>
-  </section>
+<section id="introduction">
+  <div class="part"><span>I</span><h2>Introduction</h2></div>
+  <p class="lede">This quarter I spent ten weeks on one witch and one supper scene. Every project came back to the third night in Baba Yagas hut in “Vasilissa the Beautiful,” where a scared girl has to decide what to ask, what to hide, and what to say out loud. I started with a speech to parents arguing that the fear in the 1912 translation is what makes those choices matter, then compared that scene to a softer modern retelling, and ended by pitching the tale to a game studio as a choice game I actually built. The title is a line the doll says to Vasilisa, “The morning is wiser than the evening.” Every piece in here got better when I came back to it later, so the portfolio keeps the evening drafts next to the morning revision. The skull fence and forest green come from my game, since thats where my writing ended up.</p>
+</section>
 
-  <footer>Lines marked 1912 are quoted from Post Wheeler's translation in <i>Russian Wonder Tales</i> (1912). Everything else is game text written for this prototype.</footer>
-</div>
+<section id="showcase">
+  <div class="part"><span>II</span><h2>Showcase piece</h2></div>
+  <p>Major Project 1, the adaptation analysis, revised. Under it is my reflection on the revision and the original draft I turned in.</p>
+  <h3>Leave the Skulls on the Fence: Two Suppers with Baba Yaga</h3>
+  <p class="note">Revised MP 1 · a speech to parents</p>
+  <div class="doc"><p class="dir">[Genre: a speech delivered to parents at an elementary school family reading night. The speaker holds up a printout of the same web page twice: one copy open to the &quot;Modern Text&quot; tab, one open to the &quot;Original Text&quot; tab.]</p>
+<h4>Introduction: The page we skip</h4>
+<p>Good evening everyone. Before I start, raise your hand if you have ever skipped a page of a bedtime story because the monster seemed a little too scary for your kid.</p>
+<p class="dir">[Pause for hands.]</p>
+<p>I figured. I get it, nobody wants their kid lying awake. But there&#x27;s one witch whose pages I think we should stop skipping.</p>
+<p>Her name is Baba Yaga. In Post Wheeler&#x27;s 1912 translation of the Russian tale &quot;Vasilissa the Beautiful,&quot; we&#x27;re told that &quot;she ate people as one eats chickens&quot; (Wheeler), while Patricia Polacco&#x27;s 1993 picture book Babushka Baba Yaga is described with the line &quot;In truth, Baba Yaga was kind, and very lonely&quot; (Polacco). The version I want to look at tonight sits somewhere in between. AmericanLiterature.com publishes a modern children&#x27;s retelling of this tale with Wheeler&#x27;s full translation printed one tab over on the same page (&quot;Baba Yaga and Vasilisa&quot;).</p>
+<p>My argument is that the original scares kids on purpose, because being scared is how it teaches them they can get through something terrifying by thinking for themselves: deciding what to ask, what to keep secret, and what to hold on to from the people who love them. The modern retelling keeps the spooky pictures, but in the one scene where those lessons happen, it moves the fear and the decision off of Vasilisa and onto the doll in her pocket, so the girl who protected herself in 1912 becomes a girl who gets protected.</p>
+<h4>Two suppers in the witch&#x27;s hut</h4>
+<p>When Vasilisa&#x27;s mother dies, she leaves her daughter a small wooden doll and her blessing, and later her stepmother sends her into the forest to borrow fire from Baba Yaga, hoping the witch will eat her. The two versions split at supper on the third night.</p>
+<p class="dir">[Hold up the Original Text printout.]</p>
+<p>In the 1912 supper, Vasilisa asks if she can ask some questions, and the witch warns her, &quot;only remember that every question does not lead to good&quot; (Wheeler). Vasilisa asks about the three horsemen she passed in the woods, and every answer comes out angrier. The white rider is &quot;my white, bright day,&quot; she says &quot;angrily,&quot; and by the time she gets to &quot;my servant, the black, dark night,&quot; she is answering &quot;furiously&quot; (Wheeler). Day and night run this woman&#x27;s errands. Then the witch tries to bait her: &quot;Ask me of the three pair of hands that serve me!&quot;</p>
+<p>Quick show of hands. If you were Vasilisa, would you ask about the hands?</p>
+<p class="dir">[Pause.]</p>
+<p>Vasilisa says no, and Baba Yaga admits that&#x27;s the only reason she&#x27;s still alive: &quot;Hadst thou asked of them, my servants, the three pair of hands would have seized thee also&quot; (Wheeler). When the witch asks how she finished her chores, Vasilisa &quot;almost told her of the little doll; but she bethought herself just in time&quot; (Wheeler), and instead she answers, &quot;The blessing of my dead mother helps me.&quot;</p>
+<p class="dir">[Switch to the Modern Text printout.]</p>
+<p>The modern supper keeps the same outline, but listen to how the decision gets made. When Vasilisa thinks about asking about the hands, &quot;she felt the little doll tremble in her pocket, and she held her tongue&quot; (&quot;Baba Yaga and Vasilisa&quot;). Baba Yaga names her servants calmly, never tells Vasilisa the hands would have seized her, and just cackles and calls her a wise child. When she asks about the chores, Vasilisa answers truthfully, and the moment where she almost gives away the doll is gone.</p>
+<p>In 1912, nobody rescues Vasilisa at that table. The doll did her chores, but it can&#x27;t speak for her at supper, so she&#x27;s the one deciding how much to ask and what to hide while she&#x27;s terrified of being eaten. My favorite line in the whole tale is &quot;she almost told her,&quot; because it shows a kid who feels the panic and still makes the right call. In the modern version she never has to, because the doll makes the call for her, and once the doll is telling her when to stop talking, her choices don&#x27;t carry much weight anymore.</p>
+<h4>What the page shows our kids</h4>
+<p>The page around each version changed too. Wheeler&#x27;s 1912 book was published with color illustrations by Ivan Bilibin (&quot;Russian Wonder Tales&quot;), and the modern page uses them as well, but in different places. The first thing a kid sees above the modern retelling is Bilibin&#x27;s picture of Vasilisa meeting the White Horseman, the rider who brings the dawn, while his picture of Baba Yaga flying in her mortar only shows up inside the Original Text tab (&quot;Baba Yaga and Vasilisa&quot;). So the modern version opens on the morning, and you have to click over to the old one to meet the witch. Right under the title, a &quot;Fun Activity&quot; asks kids to solve the riddle of the three riders, so the day, sun, and night Baba Yaga growled about in 1912 become a puzzle game.</p>
+<p>The site&#x27;s own teaching notes understand exactly who Baba Yaga is. The FAQ describes her as someone who tests people instead of a simple villain, and it even lists Vasilisa&#x27;s restraint at the table, knowing which questions to leave unasked, as one of the story&#x27;s morals (&quot;Baba Yaga and Vasilisa&quot;). So the page explains the lesson in the notes and then takes it out of the scene itself, which means the adults reading the guide get the original&#x27;s message while the kids reading the story get the softer one.</p>
+<p>That split matters because of who Baba Yaga has always been. The folklore scholar Helen Pilinovsky points out that Western tales usually split the witch and the fairy godmother into two different characters, while Baba Yaga &quot;may choose to use her powers for good or ill&quot; (qtd. in Heiner). Andreas Johns, in a book-length study of the witch, finds that she is threatening toward boys but much more ambiguous toward girls, rewarding good girls and punishing bad ones (Rouhier-Willoughby). The 1912 tale keeps both sides of her in one hut. The modern page keeps the comfortable side in the story and leaves the complicated side to the FAQ.</p>
+<h4>Who the story is for now</h4>
+<p>Part of why the scene changed is that the audience changed. This tale was passed down orally in Russia for centuries before Wheeler translated it in 1912 for a book of Russian wonder tales, while the AmericanLiterature.com version is recommended for grades three through six and its FAQ asks directly whether Baba Yaga is too scary for kids (&quot;Baba Yaga and Vasilisa&quot;). It&#x27;s built for a classroom, and the site openly says it softens the harshest old endings.</p>
+<p>Some of those changes help, like how the retelling describes the doll as being like her mother&#x27;s love tucked safe in her pocket, which the 1912 version only implies. The ending is where the softening hurts, though. In 1912, the skull&#x27;s eyes follow the stepmother and her daughters until they &quot;took fire and were burned to ashes. Only Wassilissa the Beautiful was not touched&quot; (Wheeler), but in the modern version they just run away and a bush of roses grows where the skull is buried (&quot;Baba Yaga and Vasilisa&quot;). I get why someone would change that, but in the original the fire only burns the people who sent a child off to be eaten, which is a kind of justice a little kid can follow. So the moral goes from &quot;love goes with you into the woods, and you still have to think&quot; to &quot;love goes with you into the woods, and it will tell you what to do.&quot;</p>
+<h4>Conclusion: How to read it at bedtime</h4>
+<p>This matters because someday our kids are going to walk into their own version of that forest, and nobody will have a doll trembling in their pocket to tell them when to stop talking. A story like this lets them practice that kind of courage in a warm bed with your voice doing the scary parts. So read them the version where Vasilisa has to earn it. Pause after the witch&#x27;s warning and ask your kid why Vasilisa didn&#x27;t ask about the hands, slow down on &quot;she almost told&quot; and let them say she was scared, and keep the ending so you can talk about who the fire really belonged to.</p>
+<p>When you close the book, you can leave them with what the doll tells Vasilisa the night her mother dies: &quot;Grief is worst at night. Lie down, shut thine eyes, comfort thyself and go to sleep. The morning is wiser than the evening&quot; (Wheeler).</p>
+<p>Tell them the forest is real, and then tell them they&#x27;re carrying something the witch can&#x27;t stand, and that they&#x27;re smart enough to use it.</p>
+<p>Thank you.</p>
+<p class="dir">[Speaker sets down the Modern Text printout and holds up the Original.]</p>
+<h4>Works Cited (MLA)</h4>
+<p class="cite">&quot;Baba Yaga and Vasilisa the Beautiful.&quot; AmericanLiterature.com, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 23 Oct. 2026. (Modern Text tab, illustrations, activity, discussion guide, and FAQ.)</p>
+<p class="cite">Heiner, Heidi Anne. &quot;Annotations for Baba Yaga.&quot; SurLaLune Fairy Tales, www.surlalunefairytales.com/oldsite/babayaga/notes.html. Accessed 23 Oct. 2026. (Quoting Helen Pilinovsky, &quot;Baba Yaga&#x27;s Domain,&quot; 2004.)</p>
+<p class="cite">Polacco, Patricia. Babushka Baba Yaga. Philomel, 1993. Book description at Biblio. Accessed 23 Oct. 2026.</p>
+<p class="cite">Rouhier-Willoughby, Jeanmarie. Review of Baba Yaga: The Ambiguous Mother and Witch of the Russian Folktale, by Andreas Johns. Folklorica, vol. 10, no. 1, doi.org/10.17161/folklorica.v10i1.3759. Accessed 15 Nov. 2026.</p>
+<p class="cite">&quot;Russian Wonder Tales.&quot; HathiTrust Digital Library, catalog record, catalog.hathitrust.org/Record/100881247. Accessed 2 Nov. 2026.</p>
+<p class="cite">Wheeler, Post, translator. &quot;Wassilissa the Beautiful.&quot; Russian Wonder Tales, Century Company, 1912. AmericanLiterature.com, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 23 Oct. 2026. (Original Text tab; the heroine is spelled &quot;Wassilissa&quot; in this edition.)</p></div>
 
-<script>
-const Q = s => `<span class="q1912">"${s}"</span>`;
-const S = { bread: 2, years: 0, doll: true, trail: [], found: new Set(), advice: null };
+  <h3 id="showcase-reflection">Reflection on the revision</h3>
+  <p class="wc">529 words</p>
+  <p>I picked MP 1 as my showcase because its where my argument finally got specific. In SA 2 I said the fear in “Vasilissa the Beautiful” teaches kids to think while theyre scared, and MP 1 tested that against a real retelling. The comparison showed exactly where the softening happens: the doll trembles in her pocket, so the doll decides instead of Vasilisa. That one detail carried the rest of my quarter, so I wanted this version to be the strongest.</p><p>I made four main revisions. First, I sharpened the claim. The original said kids get through fear “by thinking for themselves,” which was true but vague, so the revision names the three choices Vasilisa makes at supper: what to ask, what to keep secret, and what to hold on to from her mother. Now the claim matches the evidence after it. My goal at the start of the quarter was more clarity in my writing, and this change is the clearest example of it.</p><p>Second, I added back evidence I had cut. In my MP 1 letter I asked if the speech was too long to read out loud. Rory said it was only about a ten minute read, and that most conference talks run 15 to 20 minutes, so I had room. In the submitted MP 1 I said Baba Yaga “gets angrier with every answer” without showing it, so now it quotes her answering “angrily” and then “furiously,” and quotes the riders as her day and night, since her power is what makes saying no brave. I also put back the dolls line about grief at night, since its the line this portfolio is named after.</p><p>Third, I added research I only found later while writing my MP 2 pitch. The Pilinovsky quote and the Andreas Johns finding (through the Rouhier-Willoughby review) give the “What the page shows our kids” section a scholarly reason the split matters, so it rests on more than my opinion that the old version is better. This is the remix part of the revision, since MP 2 made MP 1 smarter.</p><p>Fourth, I made it more of a speech. Rory called the speech to parents a super creative pick, so I leaned into the genre. In my SA 2 letter I had asked if the middle still read like an essay, and looking back, parts of it did. The revision adds stage directions and a quick poll right when Baba Yaga baits Vasilisa, so the parents face the same choice she does for a second. That idea came from building the game for MP 2, where a choice hits harder when you have to make it yourself.</p><p>These changes connect to the course outcomes. Writing for parents and then a game studio is composing for different audiences (Outcome 1). Fitting two versions of a tale, a web page, and two scholars into one short speech is working with complex information (Outcome 2). Naming the exact choices instead of a general lesson makes the argument more nuanced (Outcome 3). And the best version of this piece only came after two other projects, which is the writing process outcome (Outcome 4) in practice.</p>
 
-const ENDINGS = { fire: "Thrown out, with fire", taken: "The doll is taken", hands: "Seized by the hands", eaten: "Eaten for supper" };
+  <div class="archive" id="mp1-original">
+    <p class="tag">Original draft, as submitted</p>
+    <h3>Leave the Skulls on the Fence: A Speech to Parents on Telling Baba Yaga Right</h3>
+    <h4>Introduction: The page we skip</h4>
+<p class="dir">[Genre: a speech delivered to parents at an elementary school family reading night. The speaker holds up a printout of the same web page twice: one copy open to the &quot;Modern Text&quot; tab, one open to the &quot;Original Text&quot; tab.]</p>
+<p>Good evening everyone. I&#x27;m guessing a lot of us have skipped a page of a bedtime story because the monster seemed a little too scary for our kid, and I get it, but there&#x27;s one witch whose pages I think we should stop skipping.</p>
+<p>Her name is Baba Yaga. In Post Wheeler&#x27;s 1912 translation of the Russian tale &quot;Vasilissa the Beautiful,&quot; we&#x27;re told that &quot;she ate people as one eats chickens&quot; (Wheeler), while Patricia Polacco&#x27;s 1993 picture book Babushka Baba Yaga is described with the line &quot;In truth, Baba Yaga was kind, and very lonely&quot; (Polacco). The version I want to look at tonight sits somewhere in between. AmericanLiterature.com publishes a modern children&#x27;s retelling of this tale with Wheeler&#x27;s full translation printed one tab over on the same page (&quot;Baba Yaga and Vasilisa&quot;).</p>
+<p>My argument is that the original scares kids on purpose, because being scared is how it teaches them they can get through something terrifying by thinking for themselves. The modern retelling keeps the spooky pictures, but in the one scene where those lessons happen, it moves the fear and the decision off of Vasilisa and onto the doll in her pocket, so the girl who protected herself in 1912 becomes a girl who gets protected.</p>
+<h4>Two suppers in the witch&#x27;s hut</h4>
+<p>When Vasilisa&#x27;s mother dies, she leaves her daughter a small wooden doll and her blessing, and later her stepmother sends her into the forest to borrow fire from Baba Yaga, hoping the witch will eat her. The two versions split at supper on the third night.</p>
+<p>In the 1912 supper, Vasilisa asks if she can ask some questions, and the witch warns her, &quot;only remember that every question does not lead to good&quot; (Wheeler). Vasilisa asks about the three horsemen she passed in the woods, and Baba Yaga gets angrier with every answer. Then the witch tries to bait her: &quot;Ask me of the three pair of hands that serve me!&quot; Vasilisa says no, and Baba Yaga admits that&#x27;s the only reason she&#x27;s still alive: &quot;Hadst thou asked of them, my servants, the three pair of hands would have seized thee also&quot; (Wheeler). When the witch asks how she finished her chores, Vasilisa &quot;almost told her of the little doll; but she bethought herself just in time&quot; (Wheeler), and instead she answers, &quot;The blessing of my dead mother helps me.&quot;</p>
+<p>The modern supper keeps the same outline, but listen to how the decision gets made. When Vasilisa thinks about asking about the hands, &quot;she felt the little doll tremble in her pocket, and she held her tongue&quot; (&quot;Baba Yaga and Vasilisa&quot;). Baba Yaga names her servants calmly, never tells Vasilisa the hands would have seized her, and just cackles and calls her a wise child. When she asks about the chores, Vasilisa answers truthfully, and the moment where she almost gives away the doll is gone.</p>
+<p>In 1912, nobody rescues Vasilisa at that table. The doll did her chores, but it can&#x27;t speak for her at supper, so she&#x27;s the one deciding how much to ask and what to hide while she&#x27;s terrified of being eaten. My favorite line in the whole tale is &quot;she almost told her,&quot; because it shows a kid who feels the panic and still makes the right call. In the modern version she never has to, because the doll makes the call for her, and once the doll is telling her when to stop talking, her choices don&#x27;t carry much weight anymore.</p>
+<h4>What the page shows our kids</h4>
+<p>The page around each version changed too. Wheeler&#x27;s 1912 book was published with color illustrations by Ivan Bilibin (&quot;Russian Wonder Tales&quot;), and the modern page uses them as well, but in different places. The first thing a kid sees above the modern retelling is Bilibin&#x27;s picture of Vasilisa meeting the White Horseman, the rider who brings the dawn, while his picture of Baba Yaga flying in her mortar only shows up inside the Original Text tab (&quot;Baba Yaga and Vasilisa&quot;). So the modern version opens on the morning, and you have to click over to the old one to meet the witch. Right under the title, a &quot;Fun Activity&quot; asks kids to solve the riddle of the three riders, so the day, sun, and night Baba Yaga growled about in 1912 become a puzzle game.</p>
+<p>The part I find most interesting is that the site&#x27;s own teaching notes understand exactly who Baba Yaga is. The FAQ describes her as someone who tests people instead of a simple villain, and it even lists Vasilisa&#x27;s restraint at the table, knowing which questions to leave unasked, as one of the story&#x27;s morals (&quot;Baba Yaga and Vasilisa&quot;). So the page explains the lesson in the notes and then takes it out of the scene itself, which means the adults reading the guide get the original&#x27;s message while the kids reading the story get the softer one.</p>
+<h4>Who the story is for now</h4>
+<p>Part of why the scene changed is that the audience changed. This tale was passed down orally in Russia for centuries before Wheeler translated it in 1912 for a book of Russian wonder tales, while the AmericanLiterature.com version is recommended for grades three through six and its FAQ asks directly whether Baba Yaga is too scary for kids (&quot;Baba Yaga and Vasilisa&quot;). It&#x27;s built for a classroom, and the site openly says it softens the harshest old endings.</p>
+<p>Some of those changes help, like how the retelling describes the doll as being like her mother&#x27;s love tucked safe in her pocket, which the 1912 version only implies. The ending is where the softening hurts, though. In 1912, the skull&#x27;s eyes follow the stepmother and her daughters until they &quot;took fire and were burned to ashes. Only Wassilissa the Beautiful was not touched&quot; (Wheeler), but in the modern version they just run away and a bush of roses grows where the skull is buried (&quot;Baba Yaga and Vasilisa&quot;). I get why someone would change that, but in the original the fire only burns the people who sent a child off to be eaten, which is a kind of justice a little kid can follow. So the moral goes from &quot;love goes with you into the woods, and you still have to think&quot; to &quot;love goes with you into the woods, and it will tell you what to do.&quot;</p>
+<h4>Conclusion: How to read it at bedtime</h4>
+<p>The reason I care about this is that someday our kids are going to walk into their own version of that forest, and nobody will have a doll trembling in their pocket to tell them when to stop talking. A story like this lets them practice that kind of courage in a warm bed with your voice doing the scary parts. So read them the version where Vasilisa has to earn it. Pause after the witch&#x27;s warning and ask your kid why Vasilisa didn&#x27;t ask about the hands, slow down on &quot;she almost told&quot; and let them say she was scared, and keep the ending so you can talk about who the fire really belonged to.</p>
+<p>Tell them the forest is real, and then tell them they&#x27;re carrying something the witch can&#x27;t stand, and that they&#x27;re smart enough to use it.</p>
+<p>Thank you.</p>
+<p class="dir">[Speaker sets down the Modern Text printout and holds up the Original.]</p>
+<h4>Works Cited (MLA)</h4>
+<p class="cite">&quot;Baba Yaga and Vasilisa the Beautiful.&quot; AmericanLiterature.com, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 23 Oct. 2026. (Modern Text tab, illustrations, activity, discussion guide, and FAQ.)</p>
+<p class="cite">Polacco, Patricia. Babushka Baba Yaga. Philomel, 1993. Book description at Biblio. Accessed 23 Oct. 2026.</p>
+<p class="cite">&quot;Russian Wonder Tales.&quot; HathiTrust Digital Library, catalog record, catalog.hathitrust.org/Record/100881247. Accessed 2 Nov. 2026.</p>
+<p class="cite">Wheeler, Post, translator. &quot;Wassilissa the Beautiful.&quot; Russian Wonder Tales, Century Company, 1912. AmericanLiterature.com, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 23 Oct. 2026. (Original Text tab; the heroine is spelled &quot;Wassilissa&quot; in this edition.)</p>
+<h4>Letter to Rory</h4>
+<p>Dear Rory,</p>
+<p>For MP 1 I kept the same genre as SA 2, a speech to parents at an elementary school reading night, because my claim is still about how this story gets told out loud to kids, and parents are the ones choosing which version to read. That let me keep talking to them directly and end with some practical advice.</p>
+<p>My adaptation is the modern children&#x27;s retelling of &quot;Vasilissa the Beautiful&quot; on AmericanLiterature.com, which I compared to Post Wheeler&#x27;s 1912 translation. I picked it over Polacco&#x27;s Babushka Baba Yaga because it rewrites the exact scene I analyzed in SA 2, the supper on the third night, so I got a focused comparison instead of two stories that only share a character. Polacco still shows up in the introduction as a contrast, but I&#x27;m only using her book&#x27;s published description, since the adaptation I&#x27;m actually analyzing is the web retelling.</p>
+<p>I changed a few things from SA 2. Instead of adding a new section at the end, I rebuilt the middle so the two suppers get read back to back, which lets me show exactly where the doll takes over Vasilisa&#x27;s decision. I also added a section on the multimodal features, like which Bilibin illustration each version opens with, the &quot;Fun Activity&quot; that turns the three riders into a riddle, and the teaching notes and FAQ that describe Baba Yaga as complicated even though the story itself softens her. That last part ended up being my favorite point, because the page tells adults the original lesson while it shows kids the softer one. On top of that, I sharpened my claim, fixed some unsupported generalizations in my opening, and added a section on how the audience changed from a 1912 book of Russian tales to a classroom resource for grades 3 through 6.</p>
+<p>I have two questions:</p>
+<p>1. Does the &quot;What the page shows our kids&quot; section count as enough visual and multimodal analysis, or should I describe the Bilibin illustrations in more detail?<br>2. The speech is pretty long now for reading out loud. Is that okay for the genre, or should I trim the recap to make room?</p>
+<p>Thanks,<br>Ronak</p>
+  </div>
+</section>
 
-const scenes = {
-  warning: {
-    label: "Night three · supper", title: "The witch's warning",
-    text: () => `<p>The black rider has passed the gate. The skulls on the fence are lit. Baba Yaga has eaten everything you cooked, every morsel, and now she glares at you across the table.</p>
-      <p>You ask whether you may ask her some questions. She answers: ${Q("only remember that every question does not lead to good. If thou knowest overmuch, thou wilt grow old too soon.")}</p>`,
-    doll: "The riders were outside the hut. Outside things are safer to ask about. What lives inside her house belongs to her.",
-    choices: [
-      ["Ask about the riders", "The white, red, and black horsemen you passed in the woods", "riders"],
-      ["Ask nothing", "Stay silent and let her speak first", "silent"],
-      ["Ask about the hands", "The three pairs of hands that carried off the wheat", "hands"]
-    ]
-  },
-  riders: {
-    label: "Night three · your questions", title: "Day, sun, and night",
-    text: () => `<p>She answers each question angrier than the last. The white rider is ${Q("my white, bright day")}. The red rider is ${Q("my servant, the round, red sun")}. The black rider is ${Q("my servant, the black, dark night")}.</p>
-      <p>Day and night run this woman's errands. Then she leans closer. ${Q("Ask me more!")} she cries. ${Q("Why dost thou not ask me more? Ask me of the three pair of hands that serve me!")}</p>`,
-    doll: "She is baiting you. Remember what she said about knowing too much.",
-    choices: [
-      ["Ask about the hands", "She wants you to. Maybe that means she'll answer.", "hands"],
-      ["Refuse", "\"The three questions are enough for me.\"", "refuse"]
-    ]
-  },
-  refuse: {
-    label: "Night three · the bait refused", title: "Enough questions",
-    text: () => `<p>You tell her: ${Q("The three questions are enough for me. As thou hast said, grandmother, I would not, through knowing overmuch, become too soon old.")}</p>
-      <p>${Q("It is well for thee")}, she says, that you asked only about what you saw outside the hut. Then she grinds her teeth. Now it is her turn to ask.</p>`,
-    next: "question"
-  },
-  silent: {
-    label: "Night three · silence", title: "She speaks first",
-    text: () => `<p>You say nothing. The witch watches you for a long time, tapping her iron pestle against the stove.</p><p>Then she decides that if you won't ask, she will.</p>`,
-    next: "question"
-  },
-  question: {
-    label: "Night three · her question", title: "How did you do it?",
-    text: () => `<p>${Q("How is it that thou hast been able, in a little time, to do perfectly all the tasks I gave thee? Tell me!")}</p>
-      <p>The true answer is in your pocket. You can feel the doll there, small and wooden. In the 1912 tale, Vasilisa ${Q("almost told her of the little doll; but she bethought herself just in time")}.</p>`,
-    doll: "A true answer does not have to be the whole answer. What gave me to you?",
-    choices: [
-      ["Tell her about the doll", "It's the whole truth", "toldDoll"],
-      ["Lie to her", "Say you're simply a hard worker", "lie"],
-      ["Name the blessing", "\"The blessing of my dead mother helps me.\"", "blessing"]
-    ]
-  },
-  hands: {
-    label: "Night three · the wrong question", title: "Seized by the hands",
-    death: "hands",
-    text: () => `<p>You ask about the hands. The witch smiles for the first time all night and claps.</p>
-      <p>In the 1912 tale she tells Vasilisa what would have happened: ${Q("Hadst thou asked of them, my servants, the three pair of hands would have seized thee also, as they did the wheat and poppy-seeds, to be my food.")}</p>
-      <p>Now it happens.</p>`
-  },
-  lie: {
-    label: "Night three · a lie", title: "Eaten for supper",
-    death: "eaten",
-    text: () => `<p>You tell her you're just a hard worker. Baba Yaga has watched your hands for three days. She knows they never touched the poppy seeds.</p><p>She doesn't argue. She just opens the oven.</p>`
-  },
-  toldDoll: {
-    label: "Night three · the whole truth", title: "She takes the doll",
-    ending: "taken",
-    text: () => `<p>You set the doll on the table. The witch picks it up and turns it over in her bony fingers.</p>
-      <p>She keeps her word and gives you the fire. But the doll stays on her shelf. You walk home with the skull, and no one will tell you that the morning is wiser than the evening ever again.</p>`
-  },
-  blessing: {
-    label: "Night three · the blessing", title: "Thrown out, with fire",
-    ending: "fire",
-    text: () => `<p>${Q("The blessing of my dead mother helps me.")}</p>
-      <p>The witch springs up in a fury. ${Q("I want no one who bears a blessing to cross my threshold! Get thee gone!")} The gate swings open. She tears a skull with burning eyes from the fence and flings it after you: that ${Q("is the fire for thy stepmother's daughters. Take it.")}</p>
-      <p>You put the skull on a stick and run. The doll is still in your pocket.</p>`
-  },
-  rewind: {
-    label: "Dawn", title: "The morning is wiser than the evening",
-    text: () => `<p>The white rider gallops past the window and the skulls go dark. You wake on the floor of the hut. It is night three again, and you remember everything.</p>
-      <p>But Baba Yaga warned you. Knowing too much costs years. You have lost <b>${S.years}</b> so far.</p>`,
-    next: "warning", nextLabel: "Face her again"
-  }
-};
+<section id="reflection">
+  <div class="part"><span>III</span><h2>Final reflection</h2></div>
+  <h3>Who Makes the Choice</h3>
+  <p class="wc">617 words</p>
+  <p>Every project this quarter came back to one question from my source text: who makes the choice? Going back through my drafts, it was also the question behind my own writing. I started the quarter wanting more clarity in my writing, and what I learned is that clarity mostly comes from being specific.</p><p>My first real decision was genre. The SA 2 prompt banned the five paragraph essay, and I picked a speech to parents because my claim was about how a story gets read out loud at bedtime. That choice stuck for SA 2 and MP 1, and it forced me to write sentences people could hear. It also made me more careful with evidence. My submitted SA 2 opened with a claim I couldnt back up, “Most parents now days skip a page of a bedtime story.” By MP 1 it turned into “I&#x27;m guessing a lot of us have skipped a page,” which sounds less impressive but is actually true. Only saying what I can support, and quoting instead of summarizing, is probably the biggest habit I picked up this quarter.</p><p>The second shift was learning that comparison is where an argument gets specific. In SA 2 I knew the modern versions felt softer, but I couldnt point to where. Putting the two suppers side by side in MP 1 showed me the exact line: in the retelling the doll trembles in her pocket and Vasilisa holds her tongue.</p><p>The third shift was audience. MP 2 asked me to persuade someone to fund an adaptation, so I wrote a business letter to the co-founders of inkle, a studio that already turned a classic novel into a choice game. Writing to them meant using their own track record, real sales numbers from Black Book, and a scope small enough for a small studio, while writing to parents meant a warmer voice and bedtime advice. It was the same argument, but each reader needed different evidence to believe it.</p><p>The last shift was mode. For the multimodal component I built a playable prototype of the third supper, with the 1912 lines tagged, a doll that can only suggest, and skulls on the fence that go out every time you die. Building it changed how I understood my own claim. A speech can only tell you the choice matters, but the game makes you pick between the doll and the blessing yourself, which is the whole point of the argument.</p><p>These skills matter past this class. Im a CS major, and my CS classes already ask me to explain in writing why my code works, and a claim only counts if I can show it. I want to go into management consulting, where the job is turning a lot of information into a clear recommendation for one client, which is what MP 2 asked me to do for inkle. Pitches, cold emails, and internship applications work the same way: the reader only believes what I can back up, and they stop reading if I dont get to the point.</p><p>The weakness Im still working on is opening with claims I cant fully back up. My SA 2 started with one, and in a pitch or an interview that kind of opening loses the reader fast.</p><p>The theme of my quarter ended up being the same as the theme of my source. Vasilisa survives because she makes her own decisions while shes scared, and nobody makes them for her. My best writing came from the same thing: picking my own genre, my own scene, and my own audience. The doll says the morning is wiser than the evening, and every draft in here got better the morning after.</p>
+</section>
 
-const el = id => document.getElementById(id);
+<section id="letter">
+  <div class="part"><span>IV</span><h2>Letter to Rory</h2></div>
+  <p class="wc">278 words</p>
+  <p>Dear Rory,</p><p>This is my last letter, so Ill keep it simple.</p><p>I built the portfolio as one web page instead of a document, since MP 2 ended in a playable game and I wanted the portfolio to feel like part of the same project. The skull fence and forest green come from the game, and the title is the dolls line, “The morning is wiser than the evening,” because every piece got better when I came back to it.</p><p>For the showcase I revised MP 1, since its where my claim finally got specific and my MP 2 research could make it stronger. I put the original right under the revision so you can compare them side by side. For the compendium I kept every other draft exactly as I turned it in, in the order I wrote them, even the parts I would change now, so you can see where each one started. Rereading everything in one place, what I noticed most is how much the audience changed the writing, from parents to a classroom web page to a game studio.</p><p>Three things Id like you to look at:</p><p>1. The revised MP 1 next to the original. Does the middle work as a speech now, or does it still lean toward an essay?<br>2. The final reflection. Does the part about future classes and work feel connected to this class, or tacked on?<br>3. The layout. Is one long scrolling page easy to read and grade, or would separate pages work better?</p><p>Thanks for a class that let me take one folk tale from a rhetorical analysis all the way to a playable game,<br>Ronak</p>
+</section>
 
-function render(key) {
-  const sc = scenes[key];
-  if (key !== "rewind") S.trail.push({ key, title: sc.title, kind: sc.death ? "death" : sc.ending ? "win" : "" });
-  if (sc.death) { S.found.add(sc.death); }
-  if (sc.ending) { S.found.add(sc.ending); if (sc.ending === "taken") S.doll = false; }
+<section id="compendium">
+  <div class="part"><span>V</span><h2>Compendium</h2></div>
+  <p>These are the drafts I didnt revise, as I turned them in. Theyre in the order I wrote them, so you can watch the same argument go from a speech to a pitch to a game.</p>
 
-  el("label").textContent = sc.label;
-  el("title").textContent = sc.title;
-  let html = sc.text();
-  if (S.advice) { html += `<div class="doll"><span class="who">The doll whispers</span>${S.advice}</div>`; S.advice = null; }
-  el("text").innerHTML = html;
+  <div class="archive" id="sa2">
+    <p class="tag">SA 2 · Rhetorical Analysis</p>
+    <h3>Leave the Skulls on the Fence: A Speech to Parents on Telling Baba Yaga Right</h3>
+    <p>Oct 23, 2026 · Ronak Singh</p>
+<p class="dir">[Genre: a speech delivered to parents at an elementary school family reading night.</p>
+<p class="dir">Setting: Holding two books: a modern picture book and a plain, older collection of Russian tales.]</p>
+<p>Good evening. Most parents now days skip a page of a bedtime story because the monster in it seemed a little too scary for their kid. I have a feeling that’s most of the room here too, and I get it. Most of us dont want our child lying awake at night or crying right before bed. There is one witch whose pages I think we should stop skipping, and I want to spend a few minutes explaining why.</p>
+<p>Her name is Baba Yaga. The book in my left hand is Post Wheeler’s 1912 translation of the Russian tale “Vasilissa the Beautiful,” and in it we’re told that “she ate people as one eats chickens” (Wheeler). The book in my right hand is Patricia Polacco’s 1993 picture book Babushka Baba Yaga, and its description says, “In truth, Baba Yaga was kind, and very lonely” (Polacco). These stories straight contradict each other, to the point where they arent even the same character, they really just share a name. My reason for giving this speech today is that the original story scares kids on purpose. Being scared is how the story teaches them that you can get through something terrifying if you think carefully, and when we turn Baba Yaga into a lonely grandma, the lesson dies along with the fear.</p>
+<p>Before I go deeper, lets recap the story. When a girl named Vasilisa’s mother dies, she leaves her daughter a small wooden doll and her blessing. Later on, Vasilisa’s stepmother sends her into the forest to borrow fire from Baba Yaga, secretly hoping the witch will eat her. The part I want you to remember happens at supper on the third night. Vasilisa asks if she can ask a few questions, and Baba Yaga tells her, “only remember that every question does not lead to good” (Wheeler), and Vasilisa asks about the horsemen she saw in the woods. When the witch pushes her to ask about the hands that serve her, she won’t do it. Baba Yaga then admits that if she had asked, “the three pair of hands would have seized thee also.” After that, the witch asks how she got all of her chores done, and Vasilisa “almost told her of the little doll; but she bethought herself just in time” (Wheeler). However, she says, “The blessing of my dead mother helps me.” This makes the witch so angry that she throws Vasilisa out and hands her a skull with burning eyes, which turns out to be the fire she was sent for.</p>
+<p>In this scene, I found that nobody comes in to rescue Vasilisa. She is the one deciding how much to ask and what to keep secret, and she makes those decisions while she is terrified of being eaten. My favorite line in the whole tale is “she almost told her.” It shows a kid who feels the panic and still makes the right call anyway. If Baba Yaga were only a lonely old lady, I don’t think any of those choices would matter because the fear makes it matter.</p>
+<p>I think this is exactly what the diluted versions are missing. Polacco’s book turns Baba Yaga into a misunderstood grandmother. That teaches a good lesson about not judging people based on rumors, but it’s a lesson from a different story. Even the modern retelling on AmericanLiterature.com says it keeps the spooky imagery, yet it changes the supper scene so that the doll trembles in Vasilisa’s pocket to warn her (“Baba Yaga and Vasilisa”). Because of that, the moment where she almost gives away her secret is gone, and the doll is basically making the choice for her and the thing that saved her, not her wits. The retelling also changes the ending, where in the original, the fire burns only the people who sent a child off to be eaten (Wheeler), which is harsh, but it’s fair.</p>
+<p>This matters to me because one day our kids are going to encounter situations similar to this, but modernized, of course. It might be a stranger they meet online or a bad first boss, and we might not be there to help them when it happens. A story like this one lets them practice that fearlessness in a sandbox environment, which is better than going in relying on a doll to save you. So when you read it to them, leave the skulls on the fence. Try stopping right after the witch’s warning and asking your kid why they think Vasilisa didn’t ask about the hands. When you get to “she almost told,” let them be the one to say she was scared before you point out that she still made a good choice.</p>
+<p>When you close the book at the end, you can leave them with what the doll tells Vasilisa on the night her mother dies: “The morning is wiser than the evening” (Wheeler).</p>
+<p>Thank you.</p>
+<h4>Works Cited (MLA)</h4>
+<p class="cite">&quot;Baba Yaga and Vasilisa the Beautiful.&quot; AmericanLiterature.com, 2026, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 23 Oct. 2026. (Modern Text tab.)</p>
+<p class="cite">Polacco, Patricia. Babushka Baba Yaga. Philomel, 1993. Book description at Biblio. Accessed 23 Oct. 2026.</p>
+<p class="cite">Wheeler, Post, translator. &quot;Wassilissa the Beautiful.&quot; Russian Wonder Tales, Century Company, 1912. AmericanLiterature.com, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 23 Oct. 2026. (Original Text)</p>
+<h4>Letter to Rory</h4>
+<p>Dear Rory,</p>
+<p>For SA 2, I wrote a speech to parents at an elementary school reading night, because my claim is really about how this story gets told out loud to kids, and parents are the ones making that choice every night. Writing it as a speech let me talk to them directly and end with practical advice instead of a normal conclusion.</p>
+<p>My text is &quot;Vasilissa the Beautiful&quot; in Post Wheeler&#x27;s 1912 translation, and I focused on the third-night supper in Baba Yaga&#x27;s hut, where Vasilisa limits her questions, almost gives away the doll, and answers with her mother&#x27;s blessing. My claim is that the terror in the tale is what gives those small choices weight, so when retellings soften Baba Yaga, they also soften the lesson about making good decisions while you&#x27;re scared. I&#x27;m loosely using a developmental lens, thinking about what the story does for a child, with some attention to how the doll carries the mother&#x27;s love.</p>
+<p>For MP 1, I&#x27;m planning to compare the original with the modern retelling on AmericanLiterature.com, since it changes the exact scene I analyzed, and Polacco&#x27;s Babushka Baba Yaga is my backup.</p>
+<p>It would be great if you could answer this question: does the speech feel different enough from an essay, especially the middle part where I&#x27;m analyzing the supper scene? I&#x27;m thinking about adding more audience interaction there.</p>
+<p>Thanks,</p>
+<p>Ronak</p>
+  </div>
 
-  const box = el("choices"); box.innerHTML = "";
-  const add = (label, hint, fn, cls) => {
-    const b = document.createElement("button");
-    b.className = "choice" + (cls ? " " + cls : ""); b.type = "button";
-    b.innerHTML = `<span>${label}</span>${hint ? `<span class="hint">${hint}</span>` : ""}`;
-    b.addEventListener("click", fn); box.appendChild(b); return b;
-  };
+  <div class="archive" id="sa3">
+    <p class="tag">SA 3 · Pitch Letter</p>
+    <h3>Ask Me More: Pitch Letter to inkle</h3>
+    <p>Ronak Singh<br>University of Washington, Seattle<br>November 15, 2026</p>
+<p>Jon Ingold and Joseph Humfrey<br>Co-founders, inkle<br>Cambridge, United Kingdom</p>
+<p>Dear Jon and Joseph,</p>
+<p>I am writing to ask inkle to develop the game Ask Me More, which is a branching narrative game adapted from the Russian folk tale “Vasilissa the Beautiful” in Post Wheeler’s 1912 English translation.</p>
+<p>In the game, you play as Vasilisa, who gets sent to the forest to borrow fire from the witch Baba Yaga and spends every night in the witch’s hut. In the witch’s hut, you have to decide what to ask her and what to keep to yourself, because if you ask the wrong question, you get eaten.</p>
+<p>I bring this to you specifically because inkle has already shown that classic texts can turn into something new and fun when the reader gets to make choices. Jon described 80 Days as “an interactive retelling of Jules Verne’s novel” (Ingold), and it went on to win the IGF award for Excellence in Narrative in 2015. Heaven’s Vault also won the same award in 2020 (inkle, “Press Kit”).</p>
+<p>By the way, I see Ask Me More as a smaller and darker form of those games because it comes from a folk tale where the choices were always the point of the story. I think the text would be shown really well in a format that lets the reader make the choices.</p>
+<p>In Wheeler’s translation, Baba Yaga is super dangerous. She lives in a hut that’s on hens’ legs, and “she ate people as one eats chickens.” The wall around her hut “was made of human bones and on its top were skulls” (Wheeler).</p>
+<p>Along with that, she’s super powerful, because when Vasilisa asks about the three horsemen she passed in the forest, Baba Yaga tells her that they’re her servants, which she calls her “white, bright day,” her “round, red sun,” and her “black, dark night.” She also tests people who come to her, which makes her more complicated than just a regular villain who tries to eat people.</p>
+<p>At supper on the third night, she warns Vasilisa, “only remember that every question does not lead to good. If thou knowest overmuch, thou wilt grow old too soon” (Wheeler). She then tries to bait her into asking about the three pairs of hands that serve her. When Vasilisa refuses, the witch admits that that’s the only reason she’s alive: “Hadst thou asked of them, my servants, the three pair of hands would have seized thee also.”</p>
+<p>When Baba Yaga asks how she finished the chores, Vasilisa “almost told her of the little doll; but she bethought herself just in time” (Wheeler), and she decides to keep the information to herself. When she answers with “The blessing of my dead mother helps me” instead, the witch gives her the thing that she came for, which was the fire, in a skull full of fire.</p>
+<p>Scholars treat this double nature as central to the character. Andreas Johns, in his book-length study of Baba Yaga, sorts her tales into three types: the donor who helps, the evil witch who threatens, and an ambiguous figure in between (Rouhier-Willoughby). In his readings, tales with heroines tend to show her ambiguous side, where she rewards girls who behave well and punishes the ones who don’t.</p>
+<p>Johns also connects her impossible household tasks to a young bride’s fear of a demanding mother-in-law in a new household (Rouhier-Willoughby). The folklorist Helen Pilinovky makes a similar point when she notes that Western tales split the witch and fairy godmother into two people, and Baba Yaga is kind of a blend of both of them, since she “may choose to use her powers for good or ill” (qtd. in Heiner).</p>
+<p>so I see Baba Yaga as a kind of rehearsal. She stands at the doorway to a scary adult world, and the tale asks a girl to get through it by using her judgment while she’s terrified, so whether Baba Yaga helps her or eats her depends on what the girl does.</p>
+<p>The problem is that modern children’s versions take those choices away. In the retelling on AmericanLiterature.com, which is recommended for grades three through six, the doll trembles in Vasilisa’s pocket to warn her about the hands, so the doll makes the decision for her, and the moment where she almost gives away her secret is gone (“Baba Yaga and Vasilisa”). Patricia Polacco’s 1993 picture book Babushka Baba Yaga goes even further and turns her into a kind, lonely grandmother (Polacco). Together, these changes turn a story about a child protecting herself into a story about a child being protected.</p>
+<p>A game is the best way to undo that, because it’s the one format where the audience has to make Vasilisa’s decisions themselves. The player can ask about the hands or tell the witch about the doll, and those choices have real consequences, so Baba Yaga becomes all three of Johns’ types depending on how you play. Play wisely and she’s the donor who hands you fire, and play carelessly and she’s the devourer.</p>
+<p>The game follows the tale’s three nights in the hut and is written in ink, the scripting language inkle open-sourced in 2016 (inkle, “Press Kit”). The doll gives advice when you feed it, just like in the tale, but bread is scarce and the doll can only suggest, so the player always makes the final call. When the witch eats you, the doll’s line “The morning is wiser than the evening” (Wheeler) becomes the failure mechanic, since you wake at dawn and keep what you learned, but each rewind leaves Vasilisa visibly older, because knowing too much makes you “grow old too soon.” The white, red, and black riders work as the clock for each day. I’ve enclosed a branch map of the third supper (Figure 1) and a playable prototype of that scene, which runs in a web browser and takes about ten minutes to play through every branch.</p>
+<p>I think this game will succeed because players already want Slavic folklore games. Black Book, a card-based RPG from Morteshka that also follows a young witch named Vasilisa, sold more than 100,000 copies within a few weeks of its August 2021 release (“Black Book Sells”), and nearly 5,000 Kickstarter backers pledged more than $163,000 to it before launch (“Black Book — Release Date Reveal”). Ask Me More reaches that same audience through narrative choice instead of combat, and its small scope fits inkle, which won the Develop:Star award for Best Small Studio in 2024 (inkle, “Press Kit”).</p>
+<p>What I’m asking is for inkle to take Ask Me More into pre-production, starting with a few weeks of scoping and writing in ink to turn the Night Three prototype into a vertical slice. I’d love to walk you through the prototype on a call and hear where you think the design is strongest and where it needs work. I think inkle is the studio best placed to hand Vasilisa’s choices back to the player, and I hope you’ll let me show you how.</p>
+<p>Sincerely,</p>
+<p>Ronak Singh<br>University of Washington, Seattle</p>
+<figure><img src="figure-1.png" alt="Branch map of the third supper: three questions, three answers, and two deaths, with the 1912 path highlighted." width="2280" height="1824"></figure>
+<p>Figure 1. Enclosure: the third supper as a branching scene, with 3 questions, 3 answers, and 2 deaths.</p>
+<h4>Works Cited</h4>
+<p class="cite">“Baba Yaga and Vasilisa the Beautiful.” AmericanLiterature.com, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 15 Nov. 2026.</p>
+<p class="cite">“Black Book — Release Date Reveal.” Games Press, HypeTrain Digital and Morteshka, 20 July 2021, gamespress.westeu-v2.propressroom.com/Black-Book-Release-Date-Reveal. Accessed 15 Nov. 2026.</p>
+<p class="cite">“Black Book Sells Over 100k Copies.” Games Press, HypeTrain Digital and Morteshka, 30 Aug. 2021, gamespress.com/Black-Book-Sells-Over-100k-Copies. Accessed 15 Nov. 2026.</p>
+<p class="cite">Heiner, Heidi Anne. “Annotations for Baba Yaga.” SurLaLune Fairy Tales, www.surlalunefairytales.com/oldsite/babayaga/notes.html. Accessed 23 Oct. 2026. (Quoting Helen Pilinovsky, “Baba Yaga’s Domain,” 2004.)</p>
+<p class="cite">Ingold, Jon. “Jon Ingold on Translating Archeology into Video Games.” The Browser, thebrowser.com/jon-ingold. Accessed 15 Nov. 2026.</p>
+<p class="cite">inkle. “Press Kit.” inkle, inklestudios.com/press. Accessed 15 Nov. 2026.</p>
+<p class="cite">Polacco, Patricia. Babushka Baba Yaga. Philomel, 1993.</p>
+<p class="cite">Rouhier-Willoughby, Jeanmarie. Review of Baba Yaga: The Ambiguous Mother and Witch of the Russian Folktale, by Andreas Johns. Folklorica, vol. 10, no. 1, doi.org/10.17161/folklorica.v10i1.3759. Accessed 15 Nov. 2026.</p>
+<p class="cite">“Russian Wonder Tales.” HathiTrust Digital Library, catalog record, catalog.hathitrust.org/Record/100881247. Accessed 2 Nov. 2026.</p>
+<p class="cite">Wheeler, Post, translator. “Wassilissa the Beautiful.” Russian Wonder Tales, Century Company, 1912. AmericanLiterature.com, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 23 Oct. 2026.</p>
+<h4>Letter to Rory</h4>
+<p>Dear Rory,</p>
+<p>For MP 2 I’m pitching Ask Me More, a branching choice game adapted from “Vasilissa the Beautiful” in Post Wheeler’s 1912 translation. It comes straight out of SA 2 and MP 1, where I argued that the terror in the original is what gives Vasilisa’s choices at the third supper their weight, and that modern retellings soften the witch and hand those choices to the doll. A game felt like the natural next step, because it’s the one format where the audience has to make the choices themselves.</p>
+<p>I addressed the letter to Jon Ingold and Joseph Humfrey, the co-founders of inkle. inkle is a small narrative game studio known for 80 Days, which Ingold describes as an interactive retelling of Jules Verne’s novel, so they’ve already adapted a classic into a choice game. That shaped the tone of the letter, since I wrote it as a professional business pitch, built my case around their own track record, and kept the scope small enough to fit a small studio.</p>
+<p>My critical intervention has two parts. First, I want to bring Baba Yaga back as a real test with real consequences, which pushes against the softening in children’s versions. Second, I want to make her ambiguity playable. Andreas Johns, as summarized in Jeanmarie Rouhier-Willoughby’s review, sorts Baba Yaga into donor, ambiguous, and evil-witch types, so I designed the branches so that she becomes each type depending on what the player does. My outside sources are the Rouhier-Willoughby review, Pilinovsky through SurLaLune, inkle’s press kit and Ingold’s interview, and the Black Book sales and Kickstarter press releases.</p>
+<p>For the Multimodal Component, I’m planning a playable prototype of Night Three that matches the branch tree in the letter. I’ll revise the part of the letter about the enclosed prototype once it’s built so the details match.</p>
+<p>I have two questions:</p>
+<p>1. Is citing Johns through a review of his book okay, or should I try to get the book itself from the UW library?<br>2. Does the rewind-and-age mechanic come across as a real adaptation choice, or does it need more explanation in the letter?</p>
+<p>Thanks,<br>Ronak</p>
+  </div>
 
-  if (sc.choices) {
-    sc.choices.forEach(([l, h, n]) => add(l, h, () => render(n)));
-    if (sc.doll) {
-      const can = S.doll && S.bread > 0;
-      const b = add("Feed the doll a crust and ask its advice",
-        !S.doll ? "The doll is gone." : S.bread > 0 ? `${S.bread} crust${S.bread === 1 ? "" : "s"} left. It can advise, but you still choose.` : "No bread left. You lost your way in the forest and ate it.",
-        () => { S.bread--; S.advice = sc.doll; S.trail.pop(); render(key); }, "feed");
-      b.disabled = !can;
-    }
-  } else if (sc.next) {
-    add(sc.nextLabel || "Continue", "", () => render(sc.next));
-  } else if (sc.death) {
-    add("Wake at dawn", "Rewind to the start of the night. Lose a year.", () => { S.years++; S.trail = []; render("rewind"); });
-  } else if (sc.ending) {
-    add("Play night three again", "Start over with fresh bread and no years lost.", () => { Object.assign(S, { bread: 2, years: 0, doll: true, trail: [] }); render("warning"); });
-  }
-  update();
-  if (key !== "warning" || S.trail.length > 1) el("title").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
-}
+  <div class="archive" id="mp2">
+    <p class="tag">MP 2 · Pitch Bible</p>
+    <h3>Ask Me More: Pitch Bible</h3>
+    <p class="note">The playable prototype is live at <a href="https://english-project-roan.vercel.app/">https://english-project-roan.vercel.app/</a></p>
+    <h4>Pitch Letter</h4>
+<p>Ronak Singh<br>University of Washington, Seattle<br>November 29, 2026</p>
+<p>Jon Ingold and Joseph Humfrey<br>Co-founders, inkle<br>Cambridge, United Kingdom</p>
+<p>Dear Jon and Joseph,</p>
+<p>I am writing to ask inkle to develop Ask Me More, a branching narrative game based on the Russian folk tale &quot;Vasilissa the Beautiful&quot; in Post Wheelers 1912 English translation.</p>
+<p>You play as Vasilisa, who gets sent into the forest to borrow fire from the witch Baba Yaga and has to spend every night in her hut. In the hut you decide what to ask her and what to keep to yourself, and if you ask the wrong question, you get eaten.</p>
+<p>I came to you because inkle has already shown that classic texts can become something new when the player gets to make the choices. Jon described 80 Days as &quot;an interactive retelling of Jules Verne&#x27;s novel&quot; (Ingold), and it won the IGF award for Excellence in Narrative in 2015. Heavens Vault won the same award in 2020 (inkle, &quot;Press Kit&quot;). Ask Me More would be a smaller and darker game than those, and it comes from a folk tale where the choices were always the point, so I think it fits a format where the player makes them.</p>
+<p>In Wheelers translation, Baba Yaga is dangerous. She lives in a hut on hens legs, &quot;she ate people as one eats chickens,&quot; and the wall around her hut &quot;was made of human bones and on its top were skulls&quot; (Wheeler). She is also powerful. When Vasilisa asks about the three horsemen she passed in the forest, Baba Yaga says they are her servants, her &quot;white, bright day,&quot; her &quot;round, red sun,&quot; and her &quot;black, dark night.&quot; She also tests the people who come to her, which makes her more complicated than a villain who just eats people.</p>
+<p>At supper on the third night she warns Vasilisa, &quot;only remember that every question does not lead to good. If thou knowest overmuch, thou wilt grow old too soon&quot; (Wheeler). Then she tries to bait her into asking about the three pairs of hands that serve her. Vasilisa refuses, and the witch admits that refusing is the only reason she is alive: &quot;Hadst thou asked of them, my servants, the three pair of hands would have seized thee also.&quot; When Baba Yaga asks how she finished the chores, Vasilisa &quot;almost told her of the little doll; but she bethought herself just in time&quot; (Wheeler). She answers &quot;The blessing of my dead mother helps me&quot; instead, and the witch throws her out with the fire she came for, in a skull with burning eyes.</p>
+<p>Scholars treat this double nature as central to the character. In his book length study, Andreas Johns sorts her tales into three types: the donor who helps, the evil witch who threatens, and an ambiguous figure in between (Rouhier-Willoughby). He reads tales with heroines as showing her ambiguous side, where she rewards girls who behave well and punishes the ones who dont. He also connects her impossible household tasks to a young brides fear of a demanding mother-in-law in a new household (Rouhier-Willoughby). The folklorist Helen Pilinovsky makes a similar point. Western tales split the witch and the fairy godmother into two people, while Baba Yaga is both, since she &quot;may choose to use her powers for good or ill&quot; (qtd. in Heiner).</p>
+<p>That makes Baba Yaga a kind of rehearsal for growing up. She stands at the door to a scary adult world, and the tale asks a girl to get through it with her own judgment while she is terrified, so whether the witch helps her or eats her depends on what the girl does.</p>
+<p>Modern childrens versions take those choices away. In the AmericanLiterature.com retelling, which is recommended for grades three through six, the doll trembles in Vasilisas pocket to warn her about the hands, so the doll decides for her and the moment where she almost gives away her secret is gone (&quot;Baba Yaga and Vasilisa&quot;). Patricia Polaccos 1993 picture book Babushka Baba Yaga goes further and makes her a kind, lonely grandmother (Polacco). These changes turn a story about a child protecting herself into a story about a child being protected.</p>
+<p>A game can undo that, because in a game the audience has to make Vasilisas decisions. The player can ask about the hands or tell the witch about the doll, and those choices have real consequences, so Baba Yaga becomes each of Johns types depending on how you play. Play wisely and she is the donor who hands you fire, but play carelessly and she eats you.</p>
+<p>The game follows the tales three nights in the hut and is written in ink, the scripting language inkle open sourced in 2016 (inkle, &quot;Press Kit&quot;). The doll gives advice when you feed it, like in the tale, but bread is scarce and the doll can only suggest, so the player always makes the final call. When the witch eats you, the dolls line &quot;The morning is wiser than the evening&quot; (Wheeler) becomes the failure mechanic. You wake at dawn and keep what you learned, but each rewind leaves Vasilisa visibly older, because knowing too much makes you &quot;grow old too soon.&quot; The white, red, and black riders work as the clock for each day.</p>
+<p>I enclosed a branch map of the third supper (Figure 1) and a playable prototype of that scene. It runs in a web browser and takes about ten minutes to reach all four endings. You start with two crusts of bread for the doll, and each death costs a year and puts out one of the five glowing skulls on the fence. Lines quoted from Wheeler are tagged &quot;1912,&quot; so you can see how much of the game comes straight from the tale. The prototype shows that the tale already sets up the branches, that the fear lands when you have to choose between the doll and the blessing yourself, and that the core loop works in one small scene before you commit to all three nights.</p>
+<p>There is already an audience for Slavic folklore games. Black Book, a card based RPG from Morteshka that also follows a young witch named Vasilisa, sold more than 100,000 copies within a few weeks of its August 2021 release (&quot;Black Book Sells&quot;), and nearly 5,000 Kickstarter backers pledged more than $163,000 to it before launch (&quot;Black Book — Release Date Reveal&quot;). Ask Me More reaches that audience through narrative choice instead of combat, and the small scope suits inkle, which won the Develop:Star award for Best Small Studio in 2024 (inkle, &quot;Press Kit&quot;).</p>
+<p>I am asking inkle to take Ask Me More into pre-production, starting with a few weeks of scoping and writing in ink to turn the Night Three prototype into a vertical slice. Id love to walk you through the prototype on a call and hear where you think the design is strongest and where it needs work. I think inkle is the best studio to give Vasilisas choices back to the player, and I hope youll let me show you how.</p>
+<p>Sincerely,</p>
+<p>Ronak Singh<br>University of Washington, Seattle</p>
+<h4>Multimodal Component: Night Three Prototype</h4>
+<p>Play it here: <a href="https://english-project-roan.vercel.app/">https://english-project-roan.vercel.app/</a></p>
+<p>The prototype is a playable browser version of the third supper in Baba Yagas hut, the same scene mapped in Figure 1. It takes about ten minutes to reach all four endings.</p>
+<p>How it plays. The witch gives her warning, then you ask about the riders, stay silent, or take her bait and ask about the hands. If you survive, she asks how you finished her chores, and you can tell her about the doll, lie, or name your mothers blessing.</p>
+<p>What each mode does.</p>
+<p>Written text. Lines quoted from Wheelers 1912 translation are tagged &quot;1912&quot; and everything else is game text.<br>Interaction. The player makes every choice. Feeding the doll a crust gets you a whispered hint, but you only start with two and the hint never chooses for you. That reverses the modern retelling, where the dolls trembling decides for Vasilisa.<br>Visual design. A vellum manuscript page with a cinnabar and ochre border stands in for the Bilibin inspired art direction, with five glowing skulls on the fence at the top of the screen.<br>Aging feedback. Each death sends you back to dawn and costs a year, and each lost year puts out a skull, so the witchs warning about growing &quot;old too soon&quot; becomes something you can see.<br>Tracking. A path tracker shows the choices you made this night, and an endings tracker fills in as you find each ending.</p>
+<p>Audience. The game is for teens and adults who like literary choice games like 80 Days, and for players who already bought into Slavic folklore games like Black Book. That is a different audience from the 1912 book of Russian tales and the grades 3 to 6 retelling, and the format changes too, from a story you read to a scene you have to survive.</p>
+<figure><img src="figure-1.png" alt="Branch map of the third supper: three questions, three answers, and two deaths, with the 1912 path highlighted." width="2280" height="1824"></figure>
+<p>Fig. 1. Highlighted boxes trace Vasilisas path in the 1912 tale. Every other branch shows what that path was protecting her from.</p>
+<h4>Works Cited</h4>
+<p class="cite">&quot;Baba Yaga and Vasilisa the Beautiful.&quot; AmericanLiterature.com, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 15 Nov. 2026.</p>
+<p class="cite">&quot;Black Book — Release Date Reveal.&quot; Games Press, HypeTrain Digital and Morteshka, 20 July 2021, gamespress.westeu-v2.propressroom.com/Black-Book-Release-Date-Reveal. Accessed 15 Nov. 2026.</p>
+<p class="cite">&quot;Black Book Sells Over 100k Copies.&quot; Games Press, HypeTrain Digital and Morteshka, 30 Aug. 2021, gamespress.com/Black-Book-Sells-Over-100k-Copies. Accessed 15 Nov. 2026.</p>
+<p class="cite">Heiner, Heidi Anne. &quot;Annotations for Baba Yaga.&quot; SurLaLune Fairy Tales, www.surlalunefairytales.com/oldsite/babayaga/notes.html. Accessed 23 Oct. 2026. (Quoting Helen Pilinovsky, &quot;Baba Yaga&#x27;s Domain,&quot; 2004.)</p>
+<p class="cite">Ingold, Jon. &quot;Jon Ingold on Translating Archeology into Video Games.&quot; The Browser, thebrowser.com/jon-ingold. Accessed 15 Nov. 2026.</p>
+<p class="cite">inkle. &quot;Press Kit.&quot; inkle, inklestudios.com/press. Accessed 15 Nov. 2026.</p>
+<p class="cite">Polacco, Patricia. Babushka Baba Yaga. Philomel, 1993.</p>
+<p class="cite">Rouhier-Willoughby, Jeanmarie. Review of Baba Yaga: The Ambiguous Mother and Witch of the Russian Folktale, by Andreas Johns. Folklorica, vol. 10, no. 1, doi.org/10.17161/folklorica.v10i1.3759. Accessed 15 Nov. 2026.</p>
+<p class="cite">&quot;Russian Wonder Tales.&quot; HathiTrust Digital Library, catalog record, catalog.hathitrust.org/Record/100881247. Accessed 2 Nov. 2026.</p>
+<p class="cite">Singh, Ronak. Ask Me More: Night Three. Playable prototype, 2026, english-project-roan.vercel.app.</p>
+<p class="cite">Wheeler, Post, translator. &quot;Wassilissa the Beautiful.&quot; Russian Wonder Tales, Century Company, 1912. AmericanLiterature.com, americanliterature.com/childrens-stories/baba-yaga-and-vasilisa-the-beautiful. Accessed 23 Oct. 2026. (Source text.)</p>
+<h4>Letter to Rory</h4>
+<p>Dear Rory,</p>
+<p>For MP 2 Im pitching Ask Me More, a branching choice game based on &quot;Vasilissa the Beautiful&quot; in Post Wheelers 1912 translation. It comes out of SA 2 and MP 1, where I argued that the terror in the original gives Vasilisas choices at the third supper their weight, and that modern retellings soften the witch and hand those choices to the doll. A game felt like the next step, since in a game the audience has to make the choices themselves.</p>
+<p>I addressed the letter to Jon Ingold and Joseph Humfrey, the co-founders of inkle, a small narrative studio known for 80 Days, which turned a classic novel into a choice game. That shaped the tone, so I wrote it as a professional pitch, built my case around their track record, and kept the scope small enough for a small studio. What I need from them is pre-production, starting with turning the prototype into a vertical slice.</p>
+<p>My critical intervention has two parts. First, I want to bring Baba Yaga back as a real test with real consequences, which pushes against the softening in childrens versions. Second, I want to make her ambiguity playable. Andreas Johns, as summarized in Jeanmarie Rouhier-Willoughbys review, sorts Baba Yaga into donor, ambiguous, and evil witch types, and the branches let her become each one depending on what the player does.</p>
+<p>For the Multimodal Component I built a playable prototype of Night Three that follows the branch map in Figure 1. It combines written text, interactive choices, a folk manuscript visual design, and a skull counter for the aging mechanic, and it changes the rhetorical situation from a story you read to a scene you have to survive.</p>
+<p>Since SA 3, I rewrote the prototype paragraph in the letter so it describes whats actually in the game instead of what I was planning, added a Multimodal Component section on how each mode supports the pitch and who the game is for, and added the prototype to my works cited. I also fixed a typo in Pilinovskys name, cut an informal &quot;by the way,&quot; and cleaned up a repetitive sentence about the skull.</p>
+<p>Two questions:</p>
+<p>Does the Multimodal Component section explain the prototype clearly enough for someone who hasnt played it?<br>Is citing Johns through a review of his book still okay for the final version?</p>
+<p>Thanks,<br>Ronak</p>
+  </div>
+</section>
 
-function update() {
-  el("bread").textContent = S.bread;
-  el("years").textContent = S.years;
-  el("dollState").textContent = S.doll ? "in your pocket" : "on her shelf";
-  const lit = Math.max(0, 5 - S.years);
-  document.querySelectorAll(".skull").forEach((s, i) => s.classList.toggle("out", i >= lit));
-  el("trail").innerHTML = S.trail.map(t => `<li class="${t.kind}">${t.title}</li>`).join("");
-  el("endings").innerHTML = Object.entries(ENDINGS).map(([k, v]) => `<span class="${S.found.has(k) ? "found" : ""}">${S.found.has(k) ? v : "???"}</span>`).join("");
-}
+<section id="release">
+  <div class="part"><span>VI</span><h2>The Release Form</h2></div>
+  <p>I, Ronak Singh, hereby give my consent to Rory Hughes to use my portfolio submitted for English 182 during fall quarter of 2026 for instructional training and modeling. I DO give consent for my name to be attached to the project. I understand that granting or not granting this release will not affect my grade in this course.</p>
+</section>
 
-render("warning");
-</script>
+</main>
 </body>
 </html>
